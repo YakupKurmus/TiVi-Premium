@@ -58,11 +58,17 @@ fun DashboardScreen(
             items(vodItems.take(12)) { item -> ContentRow(item.title, "${item.type} · ${item.year}") { onOpenVod(item) } }
         }
         item { SectionTitle(if (savedOnly) "Favoriten" else "Live-TV") }
-        items(if (savedOnly) favorites else channels.take(10)) { channel ->
-            ContentRow(channel.name, channel.group) { onPlayChannel(channel) }
+        if (savedOnly) {
+            items(favorites) { channel -> ContentRow(channel.name, channel.group) { onPlayChannel(channel) } }
+        } else {
+            items(channels.take(10)) { channel -> ContentRow(channel.name, channel.group) { onPlayChannel(channel) } }
         }
         item { SectionTitle(if (savedOnly) "Merkliste" else "Deine Favoriten") }
-        items(if (savedOnly) watchlist else favorites) { item -> ContentRow(item.title, "${item.genre} · ${item.year}") { onOpenVod(item) } }
+        if (savedOnly) {
+            items(watchlist) { item -> ContentRow(item.title, "${item.genre} · ${item.year}") { onOpenVod(item) } }
+        } else {
+            items(favorites) { channel -> ContentRow(channel.name, channel.group) { onPlayChannel(channel) } }
+        }
     }
 }
 
