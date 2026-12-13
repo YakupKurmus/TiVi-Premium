@@ -441,6 +441,8 @@ export function App() {
   );
 
   const tabs: { id: AppTab; label: string; icon: React.ReactNode }[] = [
+    { id: 'dashboard', label: 'Startseite', icon: <Tv className="w-3.5 h-3.5" /> },
+    { id: 'saved', label: 'Merkliste', icon: <Bookmark className="w-3.5 h-3.5" /> },
     { id: 'live', label: 'Live TV', icon: <LiveIcon className="w-3.5 h-3.5" /> },
     { id: 'movies', label: 'Filme', icon: <Film className="w-3.5 h-3.5" /> },
     { id: 'series', label: 'Serien', icon: <Tv className="w-3.5 h-3.5" /> },
@@ -510,7 +512,20 @@ export function App() {
       )}
 
       <main className="flex-1 min-h-0 flex flex-col overflow-hidden">
-        {vodDetail ? (
+        {tab === 'saved' ? (
+          <div className="flex-1 overflow-y-auto space-y-6"><section><h1 className="text-3xl font-bold mb-4">Favoriten</h1><div className="flex flex-wrap gap-3">{channels.filter(c=>favorites.has(c.id)).map(c=><button key={c.id} onClick={()=>openChannel(c)} className="glass rounded-2xl p-4 min-w-44 text-left"><span className="block font-semibold">{c.name}</span><span className="text-xs text-white/60">{c.show || c.group}</span></button>)}</div></section><section><h2 className="text-2xl font-bold mb-4">Merkliste</h2><p className="text-white/55">Wähle Filme und Serien zum Entdecken aus.</p><div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-4 mt-4">{vodItems.slice(0,8).map(v=><button key={v.id} onClick={()=>openVodItem(v)} className={`poster-card rounded-2xl p-3 aspect-[2/3] bg-gradient-to-br ${v.gradient} flex items-end text-left font-semibold`}>{v.title}</button>)}</div></section></div>
+        ) : tab === 'dashboard' ? (
+          <div className="flex-1 overflow-y-auto space-y-6 pr-1">
+            <section className="glass rounded-3xl p-8 md:p-12 bg-gradient-to-br from-blue-500/30 via-indigo-500/10 to-transparent">
+              <p className="text-sm uppercase tracking-widest text-white/65">Dein TiVi</p>
+              <h1 className="text-4xl md:text-6xl font-bold mt-2">Guten Abend.</h1>
+              <p className="text-white/70 mt-3">Live-TV, Filme und Serien – alles an einem Ort.</p>
+              <div className="flex flex-wrap gap-3 mt-6">{[['live','Live-TV'],['movies','Filme'],['series','Serien']].map(([id,label])=><button key={id} onClick={()=>setTab(id as AppTab)} className="btn-pill pill-active">{label}</button>)}</div>
+            </section>
+            {vodItems.filter(v=>v.type==='movie'||v.type==='series').length>0 && <section><h2 className="text-xl font-semibold mb-3">Entdecken</h2><div className="flex gap-4 overflow-x-auto pb-3">{vodItems.slice(0,8).map(v=><button key={v.id} onClick={()=>openVodItem(v)} className={`poster-card shrink-0 w-36 aspect-[2/3] rounded-2xl p-3 bg-gradient-to-br ${v.gradient} flex items-end text-left font-semibold`}>{v.title}</button>)}</div></section>}
+            <section><h2 className="text-xl font-semibold mb-3">Live-Sender</h2><div className="flex gap-3 overflow-x-auto pb-3">{channels.slice(0,10).map(c=><button key={c.id} onClick={()=>openChannel(c)} className="glass rounded-2xl p-4 min-w-40 text-left"><span className="block font-semibold">{c.name}</span><span className="text-xs text-white/60">{c.show || c.group}</span></button>)}</div></section>
+          </div>
+        ) : vodDetail ? (
           <div className={`glass rounded-3xl p-7 flex-1 flex flex-col justify-between bg-gradient-to-br ${vodDetail.gradient} overflow-y-auto`}>
             <div className="flex items-center gap-2.5">
               <button

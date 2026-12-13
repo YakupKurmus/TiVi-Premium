@@ -7,6 +7,7 @@ import { AppTab, Channel, ColorThemeId, PlaylistConfig, PlaylistType, VodItem } 
 import { useClock } from './hooks';
 
 const TABS: { id: AppTab; label: string; icon: React.ReactNode }[] = [
+  { id: 'dashboard', label: 'Start', icon: <Tv size={24} /> },
   { id: 'live', label: 'Live TV', icon: <Radio size={24} /> },
   { id: 'movies', label: 'Filme', icon: <Film size={24} /> },
   { id: 'series', label: 'Serien', icon: <Clapperboard size={24} /> },
@@ -369,6 +370,8 @@ export default function MobileApp() {
     series: 'Serien',
     search: 'Suche',
     settings: 'Mehr',
+    dashboard: 'Startseite',
+    saved: 'Merkliste',
   };
 
   const hero = list[0];
@@ -381,6 +384,7 @@ export default function MobileApp() {
       </header>
 
       <main className="flex-1 overflow-y-auto overscroll-contain pt-2" style={{ paddingBottom: 'calc(84px + env(safe-area-inset-bottom))' }}>
+        {tab === 'dashboard' && <div className="px-4 space-y-5"><section className="glass rounded-3xl p-6 bg-gradient-to-br from-blue-500/30 to-indigo-500/10"><p className="text-sm text-white/65">Dein TiVi</p><h2 className="text-3xl font-bold mt-1">Guten Abend.</h2><p className="text-white/65 mt-2">Live-TV, Filme und Serien an einem Ort.</p></section><h2 className="text-xl font-semibold">Weiterschauen &amp; entdecken</h2><div className="flex gap-3 overflow-x-auto">{vod.slice(0,8).map(v=><button key={v.id} onClick={()=>openDetail(v)} className="shrink-0 w-32 aspect-[2/3] rounded-2xl p-3 bg-gradient-to-br flex items-end text-left font-semibold" style={{background:v.gradient}}>{v.title}</button>)}</div><h2 className="text-xl font-semibold">Live-Sender</h2>{channels.slice(0,6).map(c=><button key={c.id} onClick={()=>playChannel(c)} className="glass rounded-xl p-4 w-full text-left mb-2">{c.name} <span className="text-white/55">· {c.show}</span></button>)}</div>}
         {tab === 'live' && (
           <>
             <div className="sticky top-0 z-10 flex gap-2 overflow-x-auto no-scrollbar px-4 py-2 bg-[#0a0a0d]/80 backdrop-blur-xl">
@@ -588,7 +592,7 @@ export default function MobileApp() {
       </main>
 
       <nav
-        className="glass-strong fixed bottom-0 inset-x-0 z-20 grid grid-cols-5 rounded-t-3xl"
+        className="glass-strong fixed bottom-0 inset-x-0 z-20 grid grid-cols-6 rounded-t-3xl"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
         {TABS.map((t) => (

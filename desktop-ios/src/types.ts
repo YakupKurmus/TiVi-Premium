@@ -1,4 +1,4 @@
-export type AppTab = 'live' | 'movies' | 'series' | 'search' | 'settings';
+export type AppTab = 'dashboard' | 'live' | 'movies' | 'series' | 'search' | 'settings' | 'saved';
 export type PlaylistType = 'demo' | 'm3u' | 'xtream';
 export type RemoteContext = 'Player' | 'TV-Guide' | 'Allgemein';
 
