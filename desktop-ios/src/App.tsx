@@ -111,6 +111,9 @@ export function App() {
   const [channels, setChannels] = useState<Channel[]>(DEMO_CHANNELS);
   const [epgByChannel, setEpgByChannel] = useState<Record<string, EpgProgram[]>>({});
   const [vodItems, setVodItems] = useState<VodItem[]>(DEMO_VOD);
+  const [watchlist, setWatchlist] = useState<Set<string>>(() => {
+    try { return new Set(JSON.parse(localStorage.getItem('tivi_watchlist') || '[]')); } catch { return new Set(); }
+  });
   const [group, setGroup] = useState<string>('Deutschland');
   const [selectedChannel, setSelectedChannel] = useState<Channel | null>(DEMO_CHANNELS[0]);
   const [playerState, setPlayerState] = useState<{ open: boolean; url: string; title: string; subtitle: string }>({
@@ -233,6 +236,16 @@ export function App() {
   useEffect(() => {
     localStorage.setItem('tivi_favs', JSON.stringify(Array.from(favorites)));
   }, [favorites]);
+
+  useEffect(() => {
+    localStorage.setItem('tivi_watchlist', JSON.stringify(Array.from(watchlist)));
+  }, [watchlist]);
+
+  const toggleWatchlist = (id: string) => setWatchlist((previous) => {
+    const updated = new Set(previous);
+    updated.has(id) ? updated.delete(id) : updated.add(id);
+    return updated;
+  });
 
   useEffect(() => {
     localStorage.setItem('tivi_remote', JSON.stringify(remoteBindings));
@@ -513,7 +526,7 @@ export function App() {
 
       <main className="flex-1 min-h-0 flex flex-col overflow-hidden">
         {tab === 'saved' ? (
-          <div className="flex-1 overflow-y-auto space-y-6"><section><h1 className="text-3xl font-bold mb-4">Favoriten</h1><div className="flex flex-wrap gap-3">{channels.filter(c=>favorites.has(c.id)).map(c=><button key={c.id} onClick={()=>openChannel(c)} className="glass rounded-2xl p-4 min-w-44 text-left"><span className="block font-semibold">{c.name}</span><span className="text-xs text-white/60">{c.show || c.group}</span></button>)}</div></section><section><h2 className="text-2xl font-bold mb-4">Merkliste</h2><p className="text-white/55">Wähle Filme und Serien zum Entdecken aus.</p><div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-4 mt-4">{vodItems.slice(0,8).map(v=><button key={v.id} onClick={()=>openVodItem(v)} className={`poster-card rounded-2xl p-3 aspect-[2/3] bg-gradient-to-br ${v.gradient} flex items-end text-left font-semibold`}>{v.title}</button>)}</div></section></div>
+          <div className="flex-1 overflow-y-auto space-y-6"><section><h1 className="text-3xl font-bold mb-4">Favoriten</h1><div className="flex flex-wrap gap-3">{channels.filter(c=>favorites.has(c.id)).map(c=><button key={c.id} onClick={()=>openChannel(c)} className="glass rounded-2xl p-4 min-w-44 text-left"><span className="block font-semibold">{c.name}</span><span className="text-xs text-white/60">{c.show || c.group}</span></button>)}</div></section><section><h2 className="text-2xl font-bold mb-4">Merkliste</h2><div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-4">{vodItems.filter(v=>watchlist.has(v.id)).map(v=><button key={v.id} onClick={()=>openVodItem(v)} className={`poster-card rounded-2xl p-3 aspect-[2/3] bg-gradient-to-br ${v.gradient} flex items-end text-left font-semibold`}>{v.title}</button>)}</div>{!watchlist.size && <p className="text-white/55">Noch keine Titel vorgemerkt. Öffne einen Film oder eine Serie und tippe auf „Merkliste“.</p>}</section></div>
         ) : tab === 'dashboard' ? (
           <div className="flex-1 overflow-y-auto space-y-6 pr-1">
             <section className="glass rounded-3xl p-8 md:p-12 bg-gradient-to-br from-blue-500/30 via-indigo-500/10 to-transparent">
@@ -564,8 +577,8 @@ export function App() {
                 >
                   <Play className="w-4 h-4 fill-black" /> Abspielen
                 </button>
-                <button className="px-5 py-2 rounded-full bg-white/15 hover:bg-white/25 text-sm font-semibold flex items-center gap-1.5 cursor-pointer">
-                  <Plus className="w-4 h-4" /> Merkliste
+                <button onClick={() => toggleWatchlist(vodDetail.id)} className="px-5 py-2 rounded-full bg-white/15 hover:bg-white/25 text-sm font-semibold flex items-center gap-1.5 cursor-pointer">
+                  {watchlist.has(vodDetail.id) ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />} {watchlist.has(vodDetail.id) ? 'Gemerkt' : 'Merkliste'}
                 </button>
               </div>
             </div>

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, Clapperboard, Film, Play, Radio, RefreshCw, Search, Settings, Star, Tv } from 'lucide-react';
+import { Bookmark, ChevronLeft, Clapperboard, Film, Play, Radio, RefreshCw, Search, Settings, Star, Tv } from 'lucide-react';
 import { MobilePlayer } from './components/MobilePlayer';
 import { attachEpgToChannels, loadXtream, loadXtreamSeriesEpisodes, parseM3uWithMeta, parseXmltv, xtreamXmltvUrl } from './parsers';
 import { DEMO_CHANNELS, DEMO_VOD } from './sampleData';
@@ -8,6 +8,7 @@ import { useClock } from './hooks';
 
 const TABS: { id: AppTab; label: string; icon: React.ReactNode }[] = [
   { id: 'dashboard', label: 'Start', icon: <Tv size={24} /> },
+  { id: 'saved', label: 'Merkliste', icon: <Bookmark size={24} /> },
   { id: 'live', label: 'Live TV', icon: <Radio size={24} /> },
   { id: 'movies', label: 'Filme', icon: <Film size={24} /> },
   { id: 'series', label: 'Serien', icon: <Clapperboard size={24} /> },
@@ -35,6 +36,9 @@ export default function MobileApp() {
   const [tab, setTab] = useState<AppTab>('live');
   const [channels, setChannels] = useState<Channel[]>(DEMO_CHANNELS);
   const [vod, setVod] = useState<VodItem[]>(DEMO_VOD);
+  const [watchlist, setWatchlist] = useState<Set<string>>(() => {
+    try { return new Set(JSON.parse(localStorage.getItem('tivi_watchlist') || '[]')); } catch { return new Set(); }
+  });
   const [group, setGroup] = useState('Alle');
   const [genre, setGenre] = useState('Alle');
   const [query, setQuery] = useState('');
@@ -88,6 +92,8 @@ export default function MobileApp() {
   useEffect(() => {
     localStorage.setItem('tivi_playlist', JSON.stringify(cfg));
   }, [cfg]);
+
+  useEffect(() => { localStorage.setItem('tivi_watchlist', JSON.stringify([...watchlist])); }, [watchlist]);
 
   useEffect(() => {
     if (cfg.type !== 'demo' && cfg.autoSyncOnStart !== false) {
@@ -370,6 +376,7 @@ export default function MobileApp() {
     series: 'Serien',
     search: 'Suche',
     settings: 'Mehr',
+    saved: 'Merkliste',
     dashboard: 'Startseite',
     saved: 'Merkliste',
   };
@@ -385,6 +392,7 @@ export default function MobileApp() {
 
       <main className="flex-1 overflow-y-auto overscroll-contain pt-2" style={{ paddingBottom: 'calc(84px + env(safe-area-inset-bottom))' }}>
         {tab === 'dashboard' && <div className="px-4 space-y-5"><section className="glass rounded-3xl p-6 bg-gradient-to-br from-blue-500/30 to-indigo-500/10"><p className="text-sm text-white/65">Dein TiVi</p><h2 className="text-3xl font-bold mt-1">Guten Abend.</h2><p className="text-white/65 mt-2">Live-TV, Filme und Serien an einem Ort.</p></section><h2 className="text-xl font-semibold">Weiterschauen &amp; entdecken</h2><div className="flex gap-3 overflow-x-auto">{vod.slice(0,8).map(v=><button key={v.id} onClick={()=>openDetail(v)} className="shrink-0 w-32 aspect-[2/3] rounded-2xl p-3 bg-gradient-to-br flex items-end text-left font-semibold" style={{background:v.gradient}}>{v.title}</button>)}</div><h2 className="text-xl font-semibold">Live-Sender</h2>{channels.slice(0,6).map(c=><button key={c.id} onClick={()=>playChannel(c)} className="glass rounded-xl p-4 w-full text-left mb-2">{c.name} <span className="text-white/55">· {c.show}</span></button>)}</div>}
+        {tab === 'saved' && <div className="px-4"><h2 className="text-xl font-semibold mb-4">Vorgemerkte Titel</h2>{vod.filter(v=>watchlist.has(v.id)).map(v=><button key={v.id} onClick={()=>openDetail(v)} className="glass rounded-xl p-4 w-full text-left mb-2">{v.title} · {v.year}</button>)}{watchlist.size===0 && <p className="text-white/55">Noch keine Titel vorgemerkt. Öffne einen Titel und füge ihn zur Merkliste hinzu.</p>}</div>}
         {tab === 'live' && (
           <>
             <div className="sticky top-0 z-10 flex gap-2 overflow-x-auto no-scrollbar px-4 py-2 bg-[#0a0a0d]/80 backdrop-blur-xl">
@@ -592,7 +600,7 @@ export default function MobileApp() {
       </main>
 
       <nav
-        className="glass-strong fixed bottom-0 inset-x-0 z-20 grid grid-cols-6 rounded-t-3xl"
+        className="glass-strong fixed bottom-0 inset-x-0 z-20 grid grid-cols-7 rounded-t-3xl"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
         {TABS.map((t) => (
@@ -623,6 +631,9 @@ export default function MobileApp() {
               {detail.year} · {detail.genre} · {detail.quality} · {detail.durationOrSeasons}
             </p>
             <p className="text-white/80 mt-3 leading-relaxed">{detail.synopsis}</p>
+            <button onClick={() => setWatchlist((previous) => { const updated = new Set(previous); updated.has(detail.id) ? updated.delete(detail.id) : updated.add(detail.id); return updated; })} className="btn-pill w-full mt-4 font-semibold">
+              <Bookmark size={18} /> {watchlist.has(detail.id) ? 'Aus Merkliste entfernen' : 'Zur Merkliste hinzufügen'}
+            </button>
             {detail.type === 'movie' ? (
               <button onClick={() => playVod(detail.title, detail.genre, detail.streamUrl ?? '')} className="btn-pill pill-active w-full mt-5 font-semibold">
                 <Play size={18} fill="currentColor" /> Film abspielen
