@@ -378,7 +378,6 @@ export default function MobileApp() {
     settings: 'Mehr',
     saved: 'Merkliste',
     dashboard: 'Startseite',
-    saved: 'Merkliste',
   };
 
   const hero = list[0];
