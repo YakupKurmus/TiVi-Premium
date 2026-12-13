@@ -1,6 +1,8 @@
 package com.tivi.app.data.model
 
 enum class AppTab(val label: String) {
+    DASHBOARD("Startseite"),
+    SAVED("Merkliste"),
     LIVE_TV("Live TV"),
     MOVIES("Filme"),
     SERIES("Serien"),

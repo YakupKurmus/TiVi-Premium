@@ -30,6 +30,7 @@ import com.tivi.app.data.model.VodType
 import com.tivi.app.ui.components.GlassAmbientBackground
 import com.tivi.app.ui.components.TopPillNavBar
 import com.tivi.app.ui.epg.MainEpgScreen
+import com.tivi.app.ui.dashboard.DashboardScreen
 import com.tivi.app.ui.player.LivePlayerScreen
 import com.tivi.app.ui.search.SearchScreen
 import com.tivi.app.ui.settings.SettingsScreen
@@ -160,6 +161,25 @@ class MainActivity : ComponentActivity() {
                                     )
                                 } else {
                                     when (state.activeTab) {
+                                        AppTab.DASHBOARD -> DashboardScreen(
+                                            channels = state.channels,
+                                            vodItems = state.vodItems,
+                                            favorites = state.channels.filter { it.isFavorite },
+                                            watchlist = state.vodItems.filter { it.isInWatchlist },
+                                            onOpenVod = viewModel::openVodDetail,
+                                            onPlayChannel = { viewModel.playChannel(it, fullscreen = true) },
+                                            onSelectTab = viewModel::selectTab
+                                        )
+                                        AppTab.SAVED -> DashboardScreen(
+                                            channels = state.channels.filter { it.isFavorite },
+                                            vodItems = state.vodItems.filter { it.isInWatchlist },
+                                            favorites = state.channels.filter { it.isFavorite },
+                                            watchlist = state.vodItems.filter { it.isInWatchlist },
+                                            onOpenVod = viewModel::openVodDetail,
+                                            onPlayChannel = { viewModel.playChannel(it, fullscreen = true) },
+                                            onSelectTab = viewModel::selectTab,
+                                            savedOnly = true
+                                        )
                                         AppTab.LIVE_TV -> MainEpgScreen(
                                             designMode = state.designConfig.epgDesign,
                                             livePreviewEnabled = state.designConfig.livePreviewInEpg,
