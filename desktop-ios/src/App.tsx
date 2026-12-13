@@ -52,7 +52,7 @@ interface AppSettings {
   compact: boolean;
 }
 const DEFAULT_SETTINGS: AppSettings = {
-  startTab: 'live',
+  startTab: 'dashboard',
   autoLoad: true,
   rememberChannel: true,
   clock24: true,

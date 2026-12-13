@@ -33,7 +33,9 @@ interface PlayState {
 
 export default function MobileApp() {
   const clock = useClock();
-  const [tab, setTab] = useState<AppTab>('live');
+  const [tab, setTab] = useState<AppTab>(() => {
+    try { return JSON.parse(localStorage.getItem('tivi_settings') || '{}').startTab || 'dashboard'; } catch { return 'dashboard'; }
+  });
   const [channels, setChannels] = useState<Channel[]>(DEMO_CHANNELS);
   const [vod, setVod] = useState<VodItem[]>(DEMO_VOD);
   const [watchlist, setWatchlist] = useState<Set<string>>(() => {
