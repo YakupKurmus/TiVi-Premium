@@ -669,6 +669,7 @@ private fun TiviMateGuideScreen(
                                     isActiveChannel = isCurrentCh,
                                     programs = chPrograms,
                                     nowMillis = nowMillis,
+                                    timelineStartMs = timelineStartMs,
                                     channelColWidth = channelColWidth,
                                     firstFocusModifier = if (idx == 0) Modifier.focusRequester(epgFirstFocus) else Modifier,
                                     onMoveLeftToGroups = {
@@ -782,6 +783,7 @@ private fun TiviMateEpgRow(
     isActiveChannel: Boolean,
     programs: List<EpgProgram>,
     nowMillis: Long,
+    timelineStartMs: Long,
     channelColWidth: androidx.compose.ui.unit.Dp,
     firstFocusModifier: Modifier,
     onMoveLeftToGroups: () -> Unit,
@@ -836,26 +838,39 @@ private fun TiviMateEpgRow(
         }
 
         // Horizontal Program Blocks
-        val visiblePrograms = remember(programs, nowMillis / 300_000L) {
-            val upcoming = programs.filter { it.endTimeMillis >= nowMillis - 15 * 60_000L }
-            if (upcoming.isNotEmpty()) upcoming.take(8)
-            else listOf(
-                EpgProgram(
-                    id = "noinfo_${channel.id}",
-                    channelKey = channel.tvgId,
-                    title = "Keine Information",
-                    startTimeMillis = nowMillis - 15 * 60_000L,
-                    endTimeMillis = nowMillis + 120 * 60_000L
-                )
-            )
+        val timelineEndMs = timelineStartMs + 150 * 60_000L
+        val visiblePrograms = remember(programs, timelineStartMs) {
+            programs
+                .filter { it.endTimeMillis > timelineStartMs && it.startTimeMillis < timelineEndMs }
+                .sortedBy { it.startTimeMillis }
+                .take(12)
+                .ifEmpty {
+                    listOf(
+                        EpgProgram(
+                            id = "noinfo_${channel.id}",
+                            channelKey = channel.tvgId,
+                            title = "Keine Information",
+                            startTimeMillis = timelineStartMs,
+                            endTimeMillis = timelineEndMs
+                        )
+                    )
+                }
         }
+        val firstProgram = visiblePrograms.first()
+        val leadingMinutes = ((firstProgram.startTimeMillis - timelineStartMs) / 60_000f)
+            .coerceAtLeast(0f)
 
         LazyRow(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxHeight(),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
+            horizontalArrangement = Arrangement.Start
         ) {
+            if (leadingMinutes > 0f) {
+                item(key = "lead_${channel.id}") {
+                    Spacer(modifier = Modifier.width((leadingMinutes * 175f / 30f).dp))
+                }
+            }
             itemsIndexed(visiblePrograms, key = { _, p -> p.id }) { pIdx, prog ->
                 val interaction = remember { MutableInteractionSource() }
                 val focused by interaction.collectIsFocusedAsState()
@@ -863,8 +878,10 @@ private fun TiviMateEpgRow(
                     if (focused) onFocusProgram(prog)
                 }
 
-                val durationMin = ((prog.endTimeMillis - prog.startTimeMillis) / 60_000L).coerceIn(15L, 180L)
-                val blockWidth = (durationMin * 5.6f).dp.coerceIn(120.dp, 360.dp)
+                val visibleStartMs = maxOf(prog.startTimeMillis, timelineStartMs)
+                val visibleEndMs = minOf(prog.endTimeMillis, timelineEndMs)
+                val durationMin = ((visibleEndMs - visibleStartMs) / 60_000f).coerceAtLeast(0f)
+                val blockWidth = (durationMin * 175f / 30f).dp.coerceAtLeast(24.dp)
                 val isLive = prog.isLiveAt(nowMillis)
 
                 val bg by animateColorAsState(
@@ -883,6 +900,7 @@ private fun TiviMateEpgRow(
                     modifier = Modifier
                         .width(blockWidth)
                         .fillMaxHeight()
+                        .padding(end = 4.dp)
                         .clip(RoundedCornerShape(8.dp))
                         .background(bg)
                         .border(
