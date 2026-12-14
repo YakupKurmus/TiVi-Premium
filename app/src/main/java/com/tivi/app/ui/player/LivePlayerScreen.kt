@@ -882,7 +882,13 @@ private fun TiviMatePlayerOverlay(
     onSelectChannel: (Channel) -> Unit,
     onToggleFavorite: (Channel) -> Unit
 ) {
-    val now = remember { System.currentTimeMillis() }
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(30_000L)
+            now = System.currentTimeMillis()
+        }
+    }
     val timeFmt = remember { SimpleDateFormat("HH:mm", Locale.GERMANY) }
 
     var previewChannel by remember(activeChannel?.id, selectedGroup) {
