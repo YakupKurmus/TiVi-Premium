@@ -349,7 +349,7 @@ fun TopPillNavBar(
                 horizontalArrangement = Arrangement.spacedBy(2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                AppTab.entries.forEach { tab ->
+                AppTab.entries.filter { it != AppTab.DASHBOARD && it != AppTab.SAVED }.forEach { tab ->
                     val icon = when (tab) {
                         AppTab.DASHBOARD -> Icons.Rounded.Home
                         AppTab.SAVED -> Icons.Rounded.Bookmark
