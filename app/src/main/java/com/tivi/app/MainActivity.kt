@@ -98,8 +98,12 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
+                    val isTiviMateSettingsOverlay =
+                        state.activeTab == AppTab.SETTINGS &&
+                            state.selectedVodItem == null &&
+                            state.designConfig.epgDesign != EpgDesignMode.APPLE_GLASS
                     val isImmersiveTiviMateGuide =
-                        state.activeTab == AppTab.LIVE_TV &&
+                        (state.activeTab == AppTab.LIVE_TV || isTiviMateSettingsOverlay) &&
                             state.selectedVodItem == null &&
                             state.designConfig.epgDesign != EpgDesignMode.APPLE_GLASS
 
@@ -217,29 +221,76 @@ class MainActivity : ComponentActivity() {
                                             onPlayChannel = { viewModel.playChannel(it, fullscreen = true) },
                                             onOpenVod = viewModel::openVodDetail
                                         )
-                                        AppTab.SETTINGS -> SettingsScreen(
-                                            playlistConfig = state.playlistConfig,
-                                            designConfig = state.designConfig,
-                                            channelCount = state.channels.size,
-                                            groupCount = (state.groups.size - 2).coerceAtLeast(0),
-                                            vodCount = state.vodItems.size,
-                                            epgCount = state.epgPrograms.size,
-                                            isLoading = state.isLoading,
-                                            loadingProgress = state.loadingProgress,
-                                            statusMessage = state.statusMessage,
-                                            remoteMappings = state.remoteMappings,
-                                            onLoadPlaylist = viewModel::loadPlaylist,
-                                            onSyncPlaylist = viewModel::syncPlaylist,
-                                            onUpdateDesign = viewModel::updateDesignConfig,
-                                            onUpdateRemoteBinding = viewModel::updateRemoteBinding,
-                                            onResetRemoteContext = viewModel::resetRemoteContext,
-                                            onPreviewReminder = {
-                                                viewModel.setReminderPreview()
-                                                state.selectedChannel?.let {
-                                                    viewModel.playChannel(it, fullscreen = true)
+                                        AppTab.SETTINGS -> {
+                                            if (isTiviMateSettingsOverlay) {
+                                                Box(Modifier.fillMaxSize()) {
+                                                    MainEpgScreen(
+                                                        designMode = state.designConfig.epgDesign,
+                                                        livePreviewEnabled = state.designConfig.livePreviewInEpg,
+                                                        groups = state.groups,
+                                                        selectedGroup = state.selectedGroup,
+                                                        channels = state.filteredChannels,
+                                                        selectedChannel = state.selectedChannel,
+                                                        programsForChannel = { viewModel.programsFor(it, state.epgByChannel) },
+                                                        currentProgramFor = { viewModel.currentProgramFor(it, state.epgByChannel) },
+                                                        onSelectGroup = viewModel::selectGroup,
+                                                        onFocusChannel = viewModel::selectChannel,
+                                                        onPlayChannel = { viewModel.playChannel(it, fullscreen = true) },
+                                                        onToggleFavorite = viewModel::toggleFavorite,
+                                                        onSelectTab = viewModel::selectTab
+                                                    )
+                                                    SettingsScreen(
+                                                        playlistConfig = state.playlistConfig,
+                                                        designConfig = state.designConfig,
+                                                        channelCount = state.channels.size,
+                                                        groupCount = (state.groups.size - 2).coerceAtLeast(0),
+                                                        vodCount = state.vodItems.size,
+                                                        epgCount = state.epgPrograms.size,
+                                                        isLoading = state.isLoading,
+                                                        loadingProgress = state.loadingProgress,
+                                                        statusMessage = state.statusMessage,
+                                                        remoteMappings = state.remoteMappings,
+                                                        onLoadPlaylist = viewModel::loadPlaylist,
+                                                        onSyncPlaylist = viewModel::syncPlaylist,
+                                                        onUpdateDesign = viewModel::updateDesignConfig,
+                                                        onUpdateRemoteBinding = viewModel::updateRemoteBinding,
+                                                        onResetRemoteContext = viewModel::resetRemoteContext,
+                                                        onPreviewReminder = {
+                                                            viewModel.setReminderPreview()
+                                                            state.selectedChannel?.let {
+                                                                viewModel.playChannel(it, fullscreen = true)
+                                                            }
+                                                        },
+                                                        isOverlay = true,
+                                                        onDismiss = { viewModel.selectTab(AppTab.LIVE_TV) }
+                                                    )
                                                 }
+                                            } else {
+                                                SettingsScreen(
+                                                    playlistConfig = state.playlistConfig,
+                                                    designConfig = state.designConfig,
+                                                    channelCount = state.channels.size,
+                                                    groupCount = (state.groups.size - 2).coerceAtLeast(0),
+                                                    vodCount = state.vodItems.size,
+                                                    epgCount = state.epgPrograms.size,
+                                                    isLoading = state.isLoading,
+                                                    loadingProgress = state.loadingProgress,
+                                                    statusMessage = state.statusMessage,
+                                                    remoteMappings = state.remoteMappings,
+                                                    onLoadPlaylist = viewModel::loadPlaylist,
+                                                    onSyncPlaylist = viewModel::syncPlaylist,
+                                                    onUpdateDesign = viewModel::updateDesignConfig,
+                                                    onUpdateRemoteBinding = viewModel::updateRemoteBinding,
+                                                    onResetRemoteContext = viewModel::resetRemoteContext,
+                                                    onPreviewReminder = {
+                                                        viewModel.setReminderPreview()
+                                                        state.selectedChannel?.let {
+                                                            viewModel.playChannel(it, fullscreen = true)
+                                                        }
+                                                    }
+                                                )
                                             }
-                                        )
+                                        }
                                     }
                                 }
                             }
