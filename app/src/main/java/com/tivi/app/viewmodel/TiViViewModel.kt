@@ -30,7 +30,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 data class TiViUiState(
-    val activeTab: AppTab = AppTab.DASHBOARD,
+    val activeTab: AppTab = AppTab.LIVE_TV,
     val channels: List<Channel> = emptyList(),
     val groups: List<String> = listOf("Favoriten", "Alle Kanäle"),
     val epgPrograms: List<EpgProgram> = emptyList(),
